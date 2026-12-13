@@ -61,6 +61,9 @@ for previous_name, corrected_name in AUTHOR_NAME_CORRECTIONS.items():
     )
 
 
+link("Стрілецький Олексій", "Стрелецький Олексій", "Уточнення імені власником каталогу")
+
+
 # A single name and a single name-tag are equivalences except the distinct
 # people explicitly confirmed by the catalog owner below.
 for source_row, row in enumerate(rows, 2):
@@ -146,7 +149,7 @@ def resolve_name(name):
 
 # Preserve shared author URLs when correcting a canonical display name.
 AUTHOR_ID_OVERRIDES = {
-    "Стрілецький Олексій": "author_53a41467044d",
+    "Стрелецький Олексій": "author_53a41467044d",
     "Борискін Олександр": "author_e6179958a7d8",
     "Денисов Денис": "author_28384b0190c5",
     "Захматов Володимир": "author_d5b08df2d8b9",
@@ -185,7 +188,7 @@ distinct_people = [
     ("Рогожин Дмитро", "Майорова Аліна"),
 ]
 # Confirmed by the catalog owner. Keep source credits and existing author IDs.
-pseudonyms = [("Бессарабов Олексій", "Стрілецький Олексій")]
+pseudonyms = [("Бессарабов Олексій", "Стрелецький Олексій")]
 confirmed_distinct = {frozenset(pair) for pair in distinct_people}
 
 

@@ -88,7 +88,7 @@ test('URL parsing and safe PDF links', () => {
 
 test('confirmed pseudonym selections return the same five publications', () => {
     const real = index.authors.find((a) => a.name === 'Бессарабов Олексій');
-    const pseudonym = index.authors.find((a) => a.name === 'Стрілецький Олексій');
+    const pseudonym = index.authors.find((a) => a.name === 'Стрелецький Олексій');
     assert.ok(real);
     assert.ok(pseudonym);
     assert.equal(pseudonym.id, 'author_53a41467044d');
@@ -105,7 +105,7 @@ test('confirmed pseudonym selections return the same five publications', () => {
     assert.deepEqual(realResults, pseudonymResults);
     assert.equal(realResults.filter((a) => a.authorIds.includes(real.id)).length, 3);
     assert.equal(realResults.filter((a) => a.authorIds.includes(pseudonym.id)).length, 2);
-    assert.ok(!index.distinct_people_confirmed_by_owner.some((pair) => pair.includes('Стрілецький Олексій')));
+    assert.ok(!index.distinct_people_confirmed_by_owner.some((pair) => pair.includes('Стрелецький Олексій')));
 });
 
 test('no-author filter selects missing credits and combines with other filters', () => {
@@ -170,7 +170,7 @@ test('corrected annual issue is preserved in generated public data', () => {
     assert.equal(article.issueTotal, '11');
     assert.equal(article.year, '2009');
     const real = catalog.authors.find((a) => a.name === 'Бессарабов Олексій');
-    const pseudonym = catalog.authors.find((a) => a.name === 'Стрілецький Олексій');
+    const pseudonym = catalog.authors.find((a) => a.name === 'Стрелецький Олексій');
     assert.ok(real);
     assert.ok(pseudonym);
     assert.equal(filterArticles(catalog.articles, { ...defaults, author: real.id }).length, 5);
