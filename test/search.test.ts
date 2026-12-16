@@ -198,8 +198,27 @@ test('expanded and corrected author names preserve aliases and shared URLs', () 
         assert.ok(author.aliases.includes(alias));
         assert.ok(filterArticles(articles, readFilters(`?author=${id}`)).length > 0);
     }
+});
 
-    assert.ok(index.authors.some((author) => author.name === 'Ісмаїлов Т.'));
+test('clarified Ismailov name preserves historical aliases and public author URLs', () => {
+    const historicalId = 'author_2dcb48512260';
+    const author = index.authors.find((candidate) => candidate.id === historicalId);
+    assert.ok(author);
+    assert.equal(author.name, 'Ісмаїлов Темур');
+    assert.ok(author.aliases.includes('Ісмаїлов Т.'));
+    assert.ok(author.aliases.includes('Исмаилов Т.'));
+    assert.equal(index.authors.filter((candidate) => candidate.name === 'Ісмаїлов Темур').length, 1);
+    assert.deepEqual(
+        filterArticles(articles, readFilters(`?author=${historicalId}`)).map((article) => article.title),
+        ['«Реальная политика» Запада: перспективы для СНГ'],
+    );
+
+    const catalog: Catalog = JSON.parse(readFileSync(new URL('../public/catalog.json', import.meta.url), 'utf8'));
+    assert.equal(catalog.authors.find((candidate) => candidate.id === historicalId)?.name, 'Ісмаїлов Темур');
+    assert.deepEqual(
+        filterArticles(catalog.articles, readFilters(`?author=${historicalId}`)).map((article) => article.title),
+        ['«Реальная политика» Запада: перспективы для СНГ'],
+    );
 });
 
 test('clarified multi-author tags resolve to source authors without positional pairing', () => {
