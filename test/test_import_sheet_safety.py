@@ -94,6 +94,18 @@ class ImportSheetSafetyTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.catalog.read_bytes(), self.original)
 
+    def test_header_only_workbook_cannot_create_or_replace_catalog(self):
+        write_fixture(self.source, header_only=True)
+        staged = self.run_import()
+        self.assertNotEqual(staged.returncode, 0)
+        self.assertIn("no publications", staged.stderr)
+        self.assertFalse(self.stage.exists())
+
+        result = self.run_import("--output", self.catalog, "--apply")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("no publications", result.stderr)
+        self.assertEqual(self.catalog.read_bytes(), self.original)
+
     def test_source_cannot_be_overwritten(self):
         original = self.source.read_bytes()
         result = self.run_import("--output", self.source, "--apply")

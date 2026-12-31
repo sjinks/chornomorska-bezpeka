@@ -7,4 +7,4 @@ import { generateArchive } from './generate-archive.ts';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const catalog: Catalog = JSON.parse(readFileSync(join(dist, 'catalog.json'), 'utf8'));
-generateArchive(dist, catalog, siteUrl(process.env.ARCHIVE_SITE_URL));
+generateArchive(dist, catalog, siteUrl(process.env.ARCHIVE_SITE_URL || undefined));

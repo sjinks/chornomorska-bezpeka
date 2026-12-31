@@ -9,6 +9,7 @@ import { articleId, readPermalinks } from '../scripts/article-id.ts';
 import {
     articlePage,
     collectIssues,
+    citation,
     defaultSiteUrl,
     escapeHtml,
     fallbackMarker,
@@ -32,6 +33,7 @@ test('generated archive contains all articles and reachable issue pages with por
         assert.equal(issues.length, 28);
         assert.equal(catalog.articles.length, 371);
         assert.match(homepage, /href="issues\//u);
+        assert.match(issuesIndex, /<ul class="archive-issue-list" role="list">/u);
         assert.match(homepage, /href="https:\/\/archive\.example\.org\/subdir\/">/u);
         assert.equal((sitemap.match(/<loc>/gu) ?? []).length, catalog.articles.length + issues.length + 2);
         assert.equal(readFileSync(join(directory, 'robots.txt'), 'utf8'), `User-agent: *\nAllow: /\nSitemap: ${base.href}sitemap.xml\n`);
@@ -41,6 +43,7 @@ test('generated archive contains all articles and reachable issue pages with por
             assert.ok(issuesIndex.includes(`href="../${issue.route}"`));
             const html = readFileSync(join(directory, issue.route, 'index.html'), 'utf8');
             assert.ok(sitemap.includes(`<loc>${base.href}${issue.route}</loc>`));
+            assert.match(html, /<ul class="archive-article-list" role="list">/u);
             const issueUrl = new URL(issue.route, base);
             for (const article of issue.articles) {
                 const path = articleHref(article.id);
@@ -114,6 +117,10 @@ test('HTML and JSON-LD escape untrusted catalog values without changing attribut
     const [issue] = collectIssues([article]);
     const html = articlePage(article, issue, siteUrl());
     assert.match(html, /<h1 lang="en">/u);
+    const renderedCitation = html.match(/<p id="citation" class="archive-citation">(.*?)<\/p>/u)?.[1];
+    assert.ok(renderedCitation);
+    assert.ok(renderedCitation.includes(`<span lang="en">${escapeHtml(article.title)}</span>`));
+    assert.equal(renderedCitation.replace(/<\/?span[^>]*>/gu, ''), escapeHtml(citation(article)));
     assert.ok(html.includes(escapeHtml(article.title)));
     assert.doesNotMatch(html, /<script>alert/u);
     assert.doesNotMatch(html, /citation_pdf_url|alias/u);

@@ -23,7 +23,7 @@ def inline_cell(reference, value, style="0"):
     return cell
 
 
-def write_fixture(path, valid_headers=True):
+def write_fixture(path, valid_headers=True, *, header_only=False):
     worksheet = element("worksheet")
     data = ET.SubElement(worksheet, f"{{{NAMESPACE}}}sheetData")
     headers = [
@@ -72,6 +72,10 @@ def write_fixture(path, valid_headers=True):
     unmarked.append(credit)
     unmarked.append(inline_cell("I3", "Енергетична безпека"))
     unmarked.append(inline_cell("K3", "Мамедов Рустам\nІнтерв'ю"))
+
+    if header_only:
+        data.remove(annotated)
+        data.remove(unmarked)
 
     shared = element("sst")
     text = ET.SubElement(shared, f"{{{NAMESPACE}}}si")

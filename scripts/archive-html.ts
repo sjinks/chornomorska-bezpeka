@@ -155,7 +155,7 @@ function page({ title, description, base, route, prefix, body, metadata = '', no
 }
 
 function issueLinks(issues: ArchiveIssue[], prefix: string): string {
-    return `<ul class="archive-issue-list">
+    return `<ul class="archive-issue-list" role="list">
         ${issues.map((issue) => `<li><a href="${prefix}${issue.route}">${escapeHtml(issueLabel(issue))}</a></li>`).join('\n')}
     </ul>`;
 }
@@ -201,14 +201,23 @@ export function issuePage(issue: ArchiveIssue, base: URL): string {
         prefix: '../../',
         body: `<h1>${escapeHtml(label)}</h1>
             <p><a href="../../?${escapeHtml(new URLSearchParams({ issue: `${issue.year}:${issue.total || issue.number}` }).toString())}">Переглянути у пошуку</a></p>
-            <ul class="archive-article-list">${entries.join('\n')}</ul>`,
+            <ul class="archive-article-list" role="list">${entries.join('\n')}</ul>`,
     });
 }
 
-export function citation(article: Article): string {
+function citationParts(article: Article): [string, string, string] {
     const authors = article.originalAuthors.length ? `${article.originalAuthors.join(', ')}. ` : '';
     const pageNumber = article.page ? ` С. ${article.page}.` : '';
-    return `${authors}${article.title}. ${journalName}. ${articleIssueLabel(article)}.${pageNumber}`;
+    return [authors, article.title, `. ${journalName}. ${articleIssueLabel(article)}.${pageNumber}`];
+}
+
+export function citation(article: Article): string {
+    return citationParts(article).join('');
+}
+
+function citationHtml(article: Article): string {
+    const [authors, title, suffix] = citationParts(article);
+    return `${escapeHtml(authors)}<span${languageAttribute(article)}>${escapeHtml(title)}</span>${escapeHtml(suffix)}`;
 }
 
 function articleMetadata(article: Article, base: URL, pdf: string | null): string {
@@ -277,11 +286,21 @@ export function articlePage(article: Article, issue: ArchiveIssue, base: URL): s
                 </dl>
                 ${pdf ? `<p><a href="${escapeHtml(pdf)}">Відкрити PDF</a></p>` : '<p class="archive-note">У каталозі немає посилання на повний текст цієї публікації.</p>'}
                 <h2>Бібліографічне посилання</h2>
-                <p id="citation" class="archive-citation">${escapeHtml(citation(article))}</p>
+                <p id="citation" class="archive-citation">${citationHtml(article)}</p>
                 <p><button id="copy-citation" type="button" hidden>Копіювати посилання</button>
                     <span id="copy-status" role="status"></span></p>
             </article>`,
     });
+}
+
+export function* archivePages(issues: ArchiveIssue[], base: URL): Generator<[string, string]> {
+    yield ['issues/', archiveIndex(issues, base)];
+    for (const issue of issues) {
+        yield [issue.route, issuePage(issue, base)];
+        for (const article of issue.articles) {
+            yield [articleHref(article.id), articlePage(article, issue, base)];
+        }
+    }
 }
 
 export function notFoundPage(base: URL): string {

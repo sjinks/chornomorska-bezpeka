@@ -12,7 +12,7 @@ npm run data
 npm run dev
 ```
 
-Адреса: http://127.0.0.1:5173
+Адреса: http://127.0.0.1:5173. Сервер розробки також віддає статичні сторінки номерів і публікацій із поточного каталогу.
 
 ```sh
 npm run typecheck
@@ -42,6 +42,9 @@ Workflow `.github/workflows/cloudflare-pages.yml` використовує Node.
 | Repository secret   | `CLOUDFLARE_API_TOKEN`          | API-токен Cloudflare           |
 | Repository secret   | `CLOUDFLARE_ACCOUNT_ID`         | ID Cloudflare-акаунта          |
 | Repository variable | `CLOUDFLARE_PAGES_PROJECT_NAME` | Назва створеного проєкту Pages |
+| Repository variable (необов’язкова) | `ARCHIVE_SITE_URL` | Публічна HTTPS-адреса архіву із завершальним `/` |
+
+Якщо `ARCHIVE_SITE_URL` не задана, використовується `https://chornomorska-bezpeka.pages.dev/`. Встановіть цю змінну для іншого публічного домену перед збіркою; вона впливає на canonical URL, sitemap та robots.txt.
 
 Після налаштування виконайте push у `master` або запустіть workflow вручну для цієї гілки. Якщо параметри відсутні, збірка пройде, а завдання розгортання повідомить, що потрібно додати. Підтримуйте CSV у Git: розгортання використовує локальний знімок, а не завантажує Google-таблицю.
 

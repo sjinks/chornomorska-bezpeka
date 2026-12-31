@@ -108,6 +108,8 @@ def read_sheet(source):
 
 def prepare_import(source):
     rows = read_sheet(source)
+    if not rows:
+        raise ValueError("The worksheet is empty")
     headers = {column: cell["value"] for column, cell in rows[0].items()}
     required = {
         "Автор",
@@ -143,6 +145,9 @@ def prepare_import(source):
         record[SEARCH_AUTHORS] = "\n".join(authors)
         record[ADDITIONAL_CATEGORIES] = "\n".join(categories)
         records.append(record)
+
+    if not records:
+        raise ValueError("The worksheet contains no publications")
 
     fields = list(headers.values())
     for field in (SEARCH_AUTHORS, ADDITIONAL_CATEGORIES):

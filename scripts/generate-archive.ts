@@ -1,16 +1,13 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Catalog } from '../src/catalog.ts';
-import { articleHref } from '../src/article-links.ts';
 import {
-    archiveIndex,
-    articlePage,
+    archivePages,
     canonical,
     collectIssues,
     escapeHtml,
     fallbackMarker,
     homepageFallback,
-    issuePage,
     notFoundPage,
     sitemap,
 } from './archive-html.ts';
@@ -36,12 +33,8 @@ export function generateArchive(dist: string, catalog: Catalog, base: URL): void
             .replace('</head>', () => `<link rel="canonical" href="${escapeHtml(canonical(base))}"></head>`),
     );
 
-    writePage('issues/', archiveIndex(issues, base));
-    for (const issue of issues) {
-        writePage(issue.route, issuePage(issue, base));
-        for (const article of issue.articles) {
-            writePage(articleHref(article.id), articlePage(article, issue, base));
-        }
+    for (const [route, content] of archivePages(issues, base)) {
+        writePage(route, content);
     }
 
     writeFileSync(join(dist, '404.html'), notFoundPage(base));
