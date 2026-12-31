@@ -1,9 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { articleId, readPermalinks } from './article-id.ts';
 import type { Article, Catalog } from '../src/catalog.ts';
 import type { AuthorIndex, IndexedArticle } from './author-index.ts';
 
-function prepareArticle(article: IndexedArticle): Article {
+function prepareArticle(article: IndexedArticle, permalinks: ReadonlyMap<string, string>): Article {
     const metadata = article.metadata;
     const bibliographicFields = [
         metadata['Рік'],
@@ -12,7 +12,7 @@ function prepareArticle(article: IndexedArticle): Article {
         metadata['Сторінка'],
         metadata['Назва статті'],
     ];
-    const id = createHash('sha256').update(JSON.stringify(bibliographicFields)).digest('hex').slice(0, 16);
+    const id = articleId(bibliographicFields, permalinks);
 
     const category = metadata['Рубрика'].trim();
     const additionalCategories = (metadata['Додаткові рубрики'] || '').split('\n').map((value) => value.trim());
@@ -38,7 +38,8 @@ function prepareArticle(article: IndexedArticle): Article {
 const source: AuthorIndex = JSON.parse(
     readFileSync(new URL('../author-linking/author-index.json', import.meta.url), 'utf8'),
 );
-const articles = source.articles.map(prepareArticle);
+const permalinks = readPermalinks(JSON.parse(readFileSync(new URL('../article-permalinks.json', import.meta.url), 'utf8')));
+const articles = source.articles.map((article) => prepareArticle(article, permalinks));
 const articleIds = new Set(articles.map((article) => article.id));
 
 if (articleIds.size !== articles.length) {

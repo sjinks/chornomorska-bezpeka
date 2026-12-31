@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "data": "python3 link_authors.py && tsx scripts/prepare-data.ts",
-    "build": "npm run typecheck && npm run data && vite build",
+    "build": "npm run typecheck && npm run data && vite build && tsx scripts/static-pages.ts",
     "preview": "vite preview --host 127.0.0.1",
     "test": "tsx --test test/*.test.ts && python3 -m unittest discover -s test -p \"test_*.py\"",
     "typecheck": "tsc --noEmit",

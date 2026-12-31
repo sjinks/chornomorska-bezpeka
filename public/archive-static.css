@@ -1,0 +1,124 @@
+:root {
+    color-scheme: light;
+    background: #f5f4ef;
+    color: #16313d;
+    font-family: system-ui, -apple-system, sans-serif;
+    line-height: 1.65;
+}
+* {
+    box-sizing: border-box;
+}
+.archive-header,
+.archive-page {
+    max-width: 56rem;
+    margin-inline: auto;
+    padding: 1.25rem;
+    overflow-wrap: anywhere;
+}
+.archive-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+    border-bottom: 1px solid #b5c4c3;
+}
+.archive-header a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+.archive-page a,
+.archive-header a {
+    color: #205e63;
+    text-decoration: underline;
+    text-underline-offset: .14em;
+}
+.archive-page a:focus-visible,
+.archive-header a:focus-visible {
+    outline: 3px solid #8c5a11;
+    outline-offset: 4px;
+}
+.archive-page h1,
+.archive-page h2 {
+    font-family: Georgia, serif;
+    line-height: 1.25;
+}
+.archive-page h1 {
+    font-size: clamp(1.7rem, 4vw, 2.6rem);
+}
+.archive-page h2 {
+    font-size: 1.2rem;
+}
+.archive-issue-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: .75rem;
+    list-style: none;
+    padding: 0;
+}
+.archive-issue-list a {
+    display: block;
+    padding: .75rem;
+    border: 1px solid #b5c4c3;
+    border-radius: .35rem;
+    background: white;
+}
+.archive-article-list {
+    list-style: none;
+    padding: 0;
+}
+.archive-article-list li {
+    margin-block: .75rem;
+    padding: 1rem;
+    background: white;
+    border: 1px solid #b5c4c3;
+    border-radius: .35rem;
+}
+.archive-article-list h2,
+.archive-article-list p {
+    margin: .35rem 0;
+}
+.archive-metadata {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: .5rem 1rem;
+    background: white;
+    border: 1px solid #b5c4c3;
+    border-radius: .35rem;
+    padding: 1rem;
+}
+.archive-metadata dt {
+    font-weight: 600;
+}
+.archive-metadata dd {
+    margin: 0;
+}
+.archive-note {
+    color: #435e66;
+}
+.archive-citation {
+    padding: 1rem;
+    border-inline-start: .25rem solid #205e63;
+    background: white;
+}
+@media (max-width: 30rem) {
+    .archive-metadata {
+        display: block;
+    }
+    .archive-metadata dd {
+        margin: 0 0 .75rem;
+    }
+}
+#copy-citation {
+    padding: .55rem 1rem;
+    background: #205e63;
+    color: white;
+    font: inherit;
+    border: 1px solid #205e63;
+    border-radius: .35rem;
+    cursor: pointer;
+    min-height: 44px;
+}
+#copy-citation:focus-visible {
+    outline: 3px solid #8c5a11;
+    outline-offset: 4px;
+}
