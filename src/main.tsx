@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { defaults, filterKeys, issueOptions, readFilters } from './search.ts';
@@ -15,6 +15,16 @@ function App(): ReactElement {
     const { catalog, hasLoadError, retry } = useCatalog();
     const [filters, setFilters] = useState(() => readFilters(location.search));
     const [draft, setDraft] = useState(filters);
+    const resultsSection = useRef<HTMLElement>(null);
+    const focusResultsAfterUpdate = useRef(false);
+
+    useLayoutEffect(() => {
+        if (focusResultsAfterUpdate.current) {
+            focusResultsAfterUpdate.current = false;
+            resultsSection.current?.focus({ preventScroll: true });
+            resultsSection.current?.scrollIntoView({ block: 'start' });
+        }
+    }, [filters]);
 
     useEffect(() => {
         const restoreFilters = (): void => {
@@ -27,7 +37,8 @@ function App(): ReactElement {
         return (): void => removeEventListener('popstate', restoreFilters);
     }, []);
 
-    function applyFilters(nextFilters: Filters): void {
+    function applyFilters(nextFilters: Filters, moveFocus = true): void {
+        focusResultsAfterUpdate.current = moveFocus;
         const parameters = new URLSearchParams();
 
         for (const key of [...filterKeys, 'sort', 'page'] as const) {
@@ -70,6 +81,9 @@ function App(): ReactElement {
                     </h1>
                 </section>
                 <AboutJournal />
+                <p>
+                    <a href="issues/">Архів номерів</a>
+                </p>
                 {catalog && !hasLoadError && (
                     <IssueGallery issues={issues} selectedIssue={filters.issue} onSelect={selectIssue} />
                 )}
@@ -81,7 +95,13 @@ function App(): ReactElement {
                         onSearch={submitSearch}
                         onReset={resetFilters}
                     />
-                    <section className="col-lg-8 col-xl-9" id="results" aria-label="Результати пошуку">
+                    <section
+                        className="col-lg-8 col-xl-9"
+                        id="results"
+                        aria-label="Результати пошуку"
+                        tabIndex={-1}
+                        ref={resultsSection}
+                    >
                         <SearchResults
                             catalog={catalog}
                             hasLoadError={hasLoadError}

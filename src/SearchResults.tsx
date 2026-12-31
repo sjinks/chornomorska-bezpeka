@@ -11,7 +11,7 @@ interface SearchResultsProps {
     readonly catalog: Catalog | null;
     readonly hasLoadError: boolean;
     readonly filters: Filters;
-    readonly onFiltersChange: (filters: Filters) => void;
+    readonly onFiltersChange: (filters: Filters, moveFocus?: boolean) => void;
     readonly onRetry: () => void;
     readonly onReset: () => void;
 }
@@ -79,7 +79,7 @@ export function SearchResults({
     }
 
     function changeSort(event: ChangeEvent<HTMLSelectElement>): void {
-        onFiltersChange({ ...filters, sort: parseSort(event.target.value), page: 1 });
+        onFiltersChange({ ...filters, sort: parseSort(event.target.value), page: 1 }, false);
     }
 
     function removeFilter(key: (typeof filterKeys)[number]): void {
@@ -103,9 +103,9 @@ export function SearchResults({
                 </div>
             )}
             <div className="results-toolbar">
-                <div aria-live="polite">
+                <div>
                     <h2 className="h4 mb-1">{resultsTitle}</h2>
-                    <span className="text-secondary small">
+                    <span className="text-secondary small" role="status">
                         Знайдено: {results.length} · {resultRange} з {results.length}
                     </span>
                 </div>
