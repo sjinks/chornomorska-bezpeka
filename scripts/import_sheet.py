@@ -2,8 +2,12 @@
 
 import argparse
 import csv
+import io
+import os
+from collections import Counter
 from decimal import Decimal
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
@@ -14,6 +18,10 @@ GREEN_FILL = "FFD9EAD3"
 RED_TEXT = "FFFF0000"
 GENRE_TAGS = {"Інтерв'ю", "Рецензія"}
 ROOT = Path(__file__).resolve().parent.parent
+CATALOG = ROOT / "chornomorska-catalog.csv"
+STAGED_CATALOG = ROOT / "chornomorska-catalog.next.csv"
+EDITORIAL_FIELDS = ("PDF", SEARCH_AUTHORS, ADDITIONAL_CATEGORIES)
+ROW_FIELDS = ("Рік", "№ ", "(№)", "Сторінка", "Назва статті", "Автор")
 
 
 def text_value(element):
@@ -98,7 +106,7 @@ def read_sheet(source):
     return rows
 
 
-def import_sheet(source, output):
+def prepare_import(source):
     rows = read_sheet(source)
     headers = {column: cell["value"] for column, cell in rows[0].items()}
     required = {
@@ -136,23 +144,100 @@ def import_sheet(source, output):
         record[ADDITIONAL_CATEGORIES] = "\n".join(categories)
         records.append(record)
 
-    with Path(output).open("w", encoding="utf-8-sig", newline="") as target:
-        fields = list(headers.values()) + [SEARCH_AUTHORS, ADDITIONAL_CATEGORIES]
-        writer = csv.DictWriter(target, fieldnames=fields)
-        writer.writeheader()
-        writer.writerows(records)
+    fields = list(headers.values())
+    for field in (SEARCH_AUTHORS, ADDITIONAL_CATEGORIES):
+        if field not in fields:
+            fields.append(field)
+    target = io.StringIO(newline="")
+    writer = csv.DictWriter(target, fieldnames=fields)
+    writer.writeheader()
+    writer.writerows(records)
+    return records, target.getvalue().encode("utf-8-sig")
+
+
+def write_candidate(source, output, data, *, apply=False):
+    output = Path(output)
+    if Path(source).resolve() == output.resolve():
+        raise ValueError("The source and output must be different files")
+
+    if output.exists():
+        if output.read_bytes() == data:
+            return
+        if not apply:
+            raise FileExistsError(
+                f"{output} already exists; choose a new --output or explicitly use --apply"
+            )
+        # Prepare the replacement completely before touching the existing catalog.
+        with NamedTemporaryFile(dir=output.parent, delete=False) as temporary:
+            temporary_path = Path(temporary.name)
+            try:
+                temporary.write(data)
+                temporary.close()
+                temporary_path.chmod(output.stat().st_mode)
+                os.replace(temporary_path, output)
+            finally:
+                temporary_path.unlink(missing_ok=True)
+    else:
+        # Exclusive creation also protects against a file appearing after the check.
+        with output.open("xb") as target:
+            target.write(data)
+
+
+def import_sheet(source, output, *, apply=False):
+    records, data = prepare_import(source)
+    write_candidate(source, output, data, apply=apply)
     return records
+
+
+def editorial_values(rows, field):
+    return Counter(
+        tuple(row.get(name, "") for name in ROW_FIELDS) + (row[field],)
+        for row in rows
+        if row.get(field)
+    )
+
+
+def report_changes(reference, records):
+    if not reference.exists():
+        return
+    with reference.open(encoding="utf-8-sig", newline="") as handle:
+        previous = list(csv.DictReader(handle))
+
+    print(f"Compared with {reference}: {len(previous)} -> {len(records)} publications")
+    for field in EDITORIAL_FIELDS:
+        old_values = editorial_values(previous, field)
+        new_values = editorial_values(records, field)
+        missing = sum((old_values - new_values).values())
+        print(f"  {field}: {sum(old_values.values())} -> {sum(new_values.values())}")
+        if missing:
+            print(
+                f"  WARNING: {missing} existing {field} values have no exact "
+                "counterpart in the import. Review manually."
+            )
+    print("Review the full CSV diff before replacing the published catalog.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="Google Sheets XLSX export")
     parser.add_argument(
-        "--output", type=Path, default=ROOT / "chornomorska-catalog.csv"
+        "--output", type=Path, default=STAGED_CATALOG,
+        help="Destination CSV (default: a separate staged catalog)",
+    )
+    parser.add_argument(
+        "--apply", action="store_true",
+        help="Allow replacing an existing destination after manual review",
     )
     arguments = parser.parse_args()
-    records = import_sheet(arguments.source, arguments.output)
-    print(f"Imported {len(records)} publications")
+    try:
+        records, data = prepare_import(arguments.source)
+        report_changes(CATALOG, records)
+        if arguments.output.resolve() != CATALOG.resolve():
+            report_changes(arguments.output, records)
+        write_candidate(arguments.source, arguments.output, data, apply=arguments.apply)
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"Import failed: {error}\n")
+    print(f"Imported {len(records)} publications into {arguments.output}")
     print(
         f"Search-author annotations: {sum(bool(row[SEARCH_AUTHORS]) for row in records)}"
     )
