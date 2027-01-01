@@ -278,5 +278,6 @@ test('corrected Togrul name preserves stable author and publication IDs and sour
 
     const matches = filterArticles(catalog.articles, readFilters(`?author=${authorId}`));
     assert.deepEqual(matches.map((article) => article.id), [articleId]);
+    assert.deepEqual(matches[0].authorIds, [authorId]);
     assert.deepEqual(matches[0].originalAuthors, [correctedCredit]);
 });
