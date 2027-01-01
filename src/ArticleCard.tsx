@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import type { ReactElement } from 'react';
 import type { Article, Author } from './catalog.ts';
+import { articleHref, articleLanguage } from './article-links.ts';
 import { articleCategories, safePdf } from './search.ts';
 
 interface ArticleCardProps {
@@ -24,7 +25,11 @@ export function ArticleCard({ article, authorsById, onAuthorSelect }: ArticleCar
                 </span>
                 <span className="language">{article.language}</span>
             </div>
-            <h3>{article.title}</h3>
+            <h3 lang={articleLanguage(article.language)}>
+                <a className="article-title" href={articleHref(article.id)}>
+                    {article.title}
+                </a>
+            </h3>
             <div className="authors">
                 {article.authorIds.length ? (
                     article.authorIds.map((authorId, index) => (

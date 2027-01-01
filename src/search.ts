@@ -5,6 +5,7 @@ export const normalize = (value: string | null | undefined): string =>
         .normalize('NFKC')
         .toLocaleLowerCase('uk')
         .replace(/[’‘`ʼ]/gu, "'")
+        .replace(/[\u2010-\u2014]/gu, '-')
         .replace(/\s+/gu, ' ')
         .trim();
 

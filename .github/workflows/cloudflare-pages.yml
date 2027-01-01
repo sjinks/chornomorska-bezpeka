@@ -42,6 +42,8 @@ jobs:
         run: npm run lint -- --max-warnings 0
 
       - name: Check types, regenerate catalogue, and build
+        env:
+          ARCHIVE_SITE_URL: ${{ vars.ARCHIVE_SITE_URL }}
         run: npm run build
 
       - name: Run tests
