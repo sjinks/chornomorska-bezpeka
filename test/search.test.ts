@@ -349,3 +349,30 @@ test('corrected Manachinsky credit preserves canonical name, existing aliases an
         'Маначинский Александр',
     ]);
 });
+
+test('expanded Butenko credit retains the verified author identity and both coauthors', () => {
+    const authorId = 'author_c4df22029c30';
+    const articleId = '5da6184f9f234a38';
+    const authorIds = [authorId, 'author_4221c825d5bd', 'author_91a0d7daaadd'];
+    const credits = ['Бутенко Микола', 'Ворович Борис', 'Костенко Георгій'];
+
+    const catalog: Catalog = JSON.parse(readFileSync(new URL('../public/catalog.json', import.meta.url), 'utf8'));
+    for (const authors of [index.authors, catalog.authors]) {
+        const author = authors.find((candidate) => candidate.id === authorId);
+        assert.ok(author);
+        assert.equal(author.name, credits[0]);
+        assert.deepEqual(new Set(author.aliases), new Set(['Бутенко М.П.', 'Бутенко Микола']));
+    }
+
+    const indexedArticle = index.articles.find((candidate) => candidate.author_ids.includes(authorId));
+    assert.ok(indexedArticle);
+    assert.deepEqual(indexedArticle.original_authors, credits);
+    assert.deepEqual(indexedArticle.author_ids, authorIds);
+    assert.equal(indexedArticle.metadata['Автор'], credits.join('\n'));
+    assert.equal(indexedArticle.metadata['Теги'], credits.join('\n'));
+
+    const matches = filterArticles(catalog.articles, readFilters(`?author=${authorId}`));
+    assert.deepEqual(matches.map((article) => article.id), [articleId]);
+    assert.deepEqual(matches[0].authorIds, authorIds);
+    assert.deepEqual(matches[0].originalAuthors, credits);
+});
