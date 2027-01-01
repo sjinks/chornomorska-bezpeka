@@ -281,3 +281,71 @@ test('corrected Togrul name preserves stable author and publication IDs and sour
     assert.deepEqual(matches[0].authorIds, [authorId]);
     assert.deepEqual(matches[0].originalAuthors, [correctedCredit]);
 });
+
+test('corrected Salmanli tag preserves the Russian credit and stable public IDs', () => {
+    const authorId = 'author_c84eeb173a43';
+    const articleId = '0183528b8b42b04a';
+    const expectedAliases = ['Салманли Камран', 'Салманли Карман', 'Салманлы Камран'];
+
+    const catalog: Catalog = JSON.parse(readFileSync(new URL('../public/catalog.json', import.meta.url), 'utf8'));
+    for (const authors of [index.authors, catalog.authors]) {
+        const author = authors.find((candidate) => candidate.id === authorId);
+        assert.ok(author);
+        assert.equal(author.name, 'Салманли Камран');
+        assert.deepEqual(new Set(author.aliases), new Set(expectedAliases));
+        for (const alias of expectedAliases) {
+            assert.deepEqual(
+                authors.filter((candidate) => candidate.aliases.includes(alias)).map((candidate) => candidate.id),
+                [authorId],
+            );
+        }
+    }
+
+    const indexedArticle = index.articles.find((article) => article.author_ids.includes(authorId));
+    assert.ok(indexedArticle);
+    assert.equal(indexedArticle.metadata['Теги'], 'Салманли Камран');
+    assert.equal(indexedArticle.metadata['Автор'], 'Салманлы Камран');
+    assert.deepEqual(indexedArticle.original_authors, ['Салманлы Камран']);
+
+    const matches = filterArticles(catalog.articles, readFilters(`?author=${authorId}`));
+    assert.deepEqual(matches.map((article) => article.id), [articleId]);
+    assert.deepEqual(matches[0].authorIds, [authorId]);
+    assert.deepEqual(matches[0].originalAuthors, ['Салманлы Камран']);
+});
+
+test('corrected Manachinsky credit preserves canonical name, existing aliases and both article IDs', () => {
+    const authorId = 'author_aade1603f351';
+    const articleId = '05c64213a41c7531';
+    const otherArticleId = '1f77e216b7263e92';
+    const expectedAliases = ['Маначинський Олександр', 'Маначинский Аександр', 'Маначинский Александр'];
+
+    const catalog: Catalog = JSON.parse(readFileSync(new URL('../public/catalog.json', import.meta.url), 'utf8'));
+    for (const authors of [index.authors, catalog.authors]) {
+        const author = authors.find((candidate) => candidate.id === authorId);
+        assert.ok(author);
+        assert.equal(author.name, 'Маначинський Олександр');
+        assert.deepEqual(new Set(author.aliases), new Set(expectedAliases));
+        for (const alias of expectedAliases) {
+            assert.deepEqual(
+                authors.filter((candidate) => candidate.aliases.includes(alias)).map((candidate) => candidate.id),
+                [authorId],
+            );
+        }
+    }
+
+    const indexedArticle = index.articles.find((article) => article.title === 'Мюнхен - 38: от мира до мировой трагедии');
+    assert.ok(indexedArticle);
+    assert.equal(indexedArticle.metadata['Теги'], 'Маначинський Олександр');
+    assert.equal(indexedArticle.metadata['Автор'], 'Маначинский Александр');
+    assert.deepEqual(indexedArticle.original_authors, ['Маначинский Александр']);
+
+    const matches = filterArticles(catalog.articles, readFilters(`?author=${authorId}`));
+    assert.deepEqual(new Set(matches.map((article) => article.id)), new Set([articleId, otherArticleId]));
+    assert.deepEqual(matches.find((article) => article.id === articleId)?.authorIds, [authorId]);
+    assert.deepEqual(matches.find((article) => article.id === articleId)?.originalAuthors, ['Маначинский Александр']);
+    assert.deepEqual(matches.find((article) => article.id === otherArticleId)?.authorIds, ['author_31c7ec48c204', authorId]);
+    assert.deepEqual(matches.find((article) => article.id === otherArticleId)?.originalAuthors, [
+        'Петров Юрий',
+        'Маначинский Александр',
+    ]);
+});

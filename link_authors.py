@@ -65,6 +65,7 @@ for previous_name, corrected_name in AUTHOR_NAME_CORRECTIONS.items():
 link("Стрілецький Олексій", "Стрелецький Олексій", "Уточнення імені власником каталогу")
 link("Ісмаїл Торгул", "Ісмаїл Тогрул", "Виправлення імені редактором каталогу")
 link("Исмаил Торгул", "Ісмаїл Тогрул", "Виправлення імені редактором каталогу")
+link("Салманли Карман", "Салманли Камран", "Виправлення імені редактором каталогу")
 
 
 # A single name and a single name-tag are equivalences except the distinct
@@ -165,6 +166,7 @@ AUTHOR_ID_OVERRIDES = {
     "Івлетшин Дамір": "author_cae16c30c889",
     "Ісмаїлов Темур": "author_2dcb48512260",
     "Ісмаїл Тогрул": "author_d69612efde30",
+    "Салманли Камран": "author_c84eeb173a43",
     "Тейлор Вільям": "author_c1326985e529",
     "Манрінг Ніколас": "author_5a0a0dcbaf44",
     "Ехманн Клер": "author_0a24a35dfea5",
