@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#111d32"/>
+  <path d="M989 191 0 47v151l989 26z" fill="#ffcf50" opacity=".12"/>
+  <path d="M990 190 660 99v111l330 9z" fill="#ffcf50" opacity=".8"/>
+  <path d="M0 514q150-35 300 0t300 0 300 0 300 0v116H0z" fill="#087fa8"/>
+  <path d="M0 550q150-36 300 0t300 0 300 0 300 0v80H0z" fill="#20bedb"/>
+  <g transform="translate(1090 90) scale(-6 6)">
+    <path d="M18 9h4v4a9 9 0 0 1 7 8v8h-4l5 23H10l5-23h-4v-8a9 9 0 0 1 7-8z" fill="#fffaf0"/>
+    <path d="M15 21h10v6H15z" fill="#111d32"/>
+    <path d="M19 21h3v6h-3z" fill="#ffcf50"/>
+    <path d="M15 36h10v4H14zm-3 11h15v4H11z" fill="#111d32"/>
+  </g>
+  <rect x="65" y="240" width="9" height="198" rx="4" fill="#ffcf50"/>
+  <g fill="#fffaf0" font-family="DejaVu Sans, sans-serif">
+    <text x="104" y="270" font-size="27" letter-spacing="2">ЕЛЕКТРОННА БІБЛІОТЕКА</text>
+    <text x="104" y="344" font-size="63" font-weight="700">Чорноморська</text>
+    <text x="104" y="414" font-size="63" font-weight="700">Безпека</text>
+    <text x="105" y="471" font-size="29">Севастопольський архів · 2005–2013</text>
+  </g>
+</svg>

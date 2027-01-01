@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { FocusEvent, ReactElement } from 'react';
 import { IssueCover } from './IssueCover.tsx';
 import type { IssueOption } from './search.ts';
 
@@ -9,6 +9,12 @@ interface IssueGalleryProps {
 }
 
 export function IssueGallery({ issues, selectedIssue, onSelect }: IssueGalleryProps): ReactElement {
+    function revealFocusedCover(event: FocusEvent<HTMLButtonElement>): void {
+        if (event.currentTarget.matches(':focus-visible')) {
+            event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center' });
+        }
+    }
+
     return (
         <section className="issue-gallery" aria-labelledby="issues-title">
             <h2 id="issues-title" className="h4">
@@ -25,6 +31,7 @@ export function IssueGallery({ issues, selectedIssue, onSelect }: IssueGalleryPr
                             type="button"
                             aria-label={`Показати публікації номера ${issue.label}`}
                             aria-pressed={selectedIssue === issue.value}
+                            onFocus={revealFocusedCover}
                             onClick={() => onSelect(issue.value)}
                         >
                             <IssueCover issue={issue} />

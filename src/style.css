@@ -18,7 +18,9 @@
     --paper: #f8f7f4;
     --bs-primary: #1b5e8a;
     --bs-link-color: #1b5e8a;
+    --bs-link-color-rgb: 27, 94, 138;
     --bs-link-hover-color: #0f2942;
+    --bs-link-hover-color-rgb: 15, 41, 66;
     --bs-secondary-color: var(--secondary);
     --bs-secondary-rgb: 75, 85, 99;
     --secondary: #4b5563;
@@ -41,6 +43,7 @@ body {
 }
 .intro {
     padding: 58px 0 40px;
+    overflow-wrap: anywhere;
 }
 .eyebrow {
     font-size: 0.875rem;
@@ -107,7 +110,8 @@ h1 em {
     overflow-x: auto;
     scroll-snap-type: x proximity;
     list-style: none;
-    padding: 5px 4px 16px;
+    padding: 6px 6px 16px;
+    scroll-padding-inline: 6px;
     margin: 0;
 }
 .issue-gallery-list li {
@@ -212,6 +216,10 @@ h1 em {
     --bs-btn-hover-border-color: #1b5e8a;
     --bs-btn-active-bg: var(--ink);
     --bs-btn-active-border-color: var(--ink);
+}
+.btn-outline-secondary {
+    --bs-btn-color: var(--secondary);
+    --bs-btn-border-color: var(--secondary);
 }
 .reset {
     color: var(--secondary);
