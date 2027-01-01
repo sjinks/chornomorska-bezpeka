@@ -1,9 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#0f2942"/>
-  <path d="M11 23 25 18v8L11 31zm28-5 14 5v8l-14-5z" fill="#a9e5cb"/>
-  <path d="M18 19 32 8l14 11z" fill="#f8f7f4"/>
-  <path d="M25 19h14v12H25z" fill="#a9e5cb"/>
-  <path d="M23 30h18l5 22H18z" fill="#f8f7f4"/>
-  <path d="M29 39h6v9h-6z" fill="#0f2942"/>
-  <path d="M7 54q6-4 12 0t12 0 12 0 14 0v4H7z" fill="#78b6ae"/>
+  <defs>
+    <clipPath id="frame">
+      <rect width="64" height="64" rx="12"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#frame)" transform="translate(64 0) scale(-1 1)">
+    <rect width="64" height="64" fill="#111d32"/>
+    <path d="M23 19 64 6v27L23 23z" fill="#ffcf50"/>
+    <path d="M18 9h4v4a9 9 0 0 1 7 8v8h-4l5 23H10l5-23h-4v-8a9 9 0 0 1 7-8z" fill="#fffaf0"/>
+    <path d="M15 21h10v6H15z" fill="#111d32"/>
+    <path d="M19 21h3v6h-3z" fill="#ffcf50"/>
+    <path d="M15 36h10v4H14zm-3 11h15v4H11z" fill="#111d32"/>
+    <path d="M0 48q10-4 20 0t22 0 22 0v16H0z" fill="#087fa8"/>
+    <path d="M0 54q9-5 20 0t22 0 22 0v10H0z" fill="#20bedb"/>
+  </g>
 </svg>
