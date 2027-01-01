@@ -4,6 +4,8 @@ import { articleCategories, collator, issueKey, safePdf } from '../src/search.ts
 
 export const journalName = 'Чорноморська Безпека';
 export const defaultSiteUrl = 'https://chornomorska-bezpeka.pages.dev/';
+export const homepageTitle = `Часопис «${journalName}». Севастопольський архів (2005–2013)`;
+export const homepageDescription = `Севастопольський архів часопису «${journalName}» (2005–2013). Пошук статей за назвою, автором, мовою та рубрикою.`;
 
 export function siteUrl(value: string = defaultSiteUrl): URL {
     const url = new URL(value);
@@ -111,6 +113,46 @@ export function canonical(base: URL, route = ''): string {
     return new URL(route, base).href;
 }
 
+interface SocialPage {
+    title: string;
+    description: string;
+    base: URL;
+    route: string;
+    type: 'website' | 'article';
+}
+
+export function socialMetadata({ title, description, base, route, type }: SocialPage): string {
+    const image = canonical(base, 'social-preview.png');
+    const imageAlt = `Маяк над морем. Часопис «${journalName}», Севастопольський архів (2005–2013).`;
+    const openGraph = {
+        'og:type': type,
+        'og:locale': 'uk_UA',
+        'og:site_name': journalName,
+        'og:title': title,
+        'og:description': description,
+        'og:url': canonical(base, route),
+        'og:image': image,
+        'og:image:type': 'image/png',
+        'og:image:width': '1200',
+        'og:image:height': '630',
+        'og:image:alt': imageAlt,
+    };
+    const twitter = {
+        'twitter:card': 'summary_large_image',
+        'twitter:title': title,
+        'twitter:description': description,
+        'twitter:image': image,
+        'twitter:image:alt': imageAlt,
+    };
+
+    return [
+        ...Object.entries(openGraph).map(
+            ([property, content]) => `<meta property="${escapeHtml(property)}" content="${escapeHtml(content)}">`,
+        ),
+        ...Object.entries(twitter).map(([name, content]) => meta(name, content)),
+    ].join('\n    ');
+}
+
 const staticStylesheet = 'archive-static.css';
 
 interface PageOptions {
@@ -123,10 +165,12 @@ interface PageOptions {
     metadata?: string;
     notFound?: boolean;
     script?: string;
+    socialType?: SocialPage['type'];
 }
 
-function page({ title, description, base, route, prefix, body, metadata = '', notFound = false, script = '' }: PageOptions): string {
+function page({ title, description, base, route, prefix, body, metadata = '', notFound = false, script = '', socialType = 'website' }: PageOptions): string {
     const head = notFound ? meta('robots', 'noindex') : `<link rel="canonical" href="${escapeHtml(canonical(base, route))}">`;
+    const social = notFound ? '' : socialMetadata({ title, description, base, route, type: socialType });
     const href = escapeHtml(prefix);
     return `<!doctype html>
 <html lang="uk">
@@ -136,6 +180,7 @@ function page({ title, description, base, route, prefix, body, metadata = '', no
     <title>${escapeHtml(title)}</title>
     ${meta('description', description)}
     ${head}
+    ${social}
     <link rel="icon" type="image/svg+xml" href="${href}favicon.svg">
     <link rel="stylesheet" href="${href}${staticStylesheet}">
     ${metadata}
@@ -164,7 +209,7 @@ export const fallbackMarker = '<!-- archive-static-fallback -->';
 
 export function homepageFallback(issues: ArchiveIssue[], count: number): string {
     return `<main class="archive-page">
-        <h1>Часопис «${journalName}». Севастопольський архів (2005–2013)</h1>
+        <h1>${escapeHtml(homepageTitle)}</h1>
         <p>Електронний каталог публікацій. Записів: ${count}. Номерів: ${issues.length}.</p>
         <h2><a href="issues/">Архів номерів</a></h2>
         <p>Оберіть номер для перегляду списку публікацій. Для інтерактивного пошуку потрібен JavaScript.</p>
@@ -272,6 +317,7 @@ export function articlePage(article: Article, issue: ArchiveIssue, base: URL): s
         route: articleHref(article.id),
         prefix: '../../',
         metadata: articleMetadata(article, base, pdf),
+        socialType: 'article',
         script: 'archive-citation.js',
         body: `<p><a href="../../${issue.route}">${escapeHtml(label)}</a></p>
             <article>

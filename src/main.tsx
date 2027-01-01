@@ -77,7 +77,7 @@ function App(): ReactElement {
                 <section className="intro">
                     <div className="eyebrow">ЕЛЕКТРОННА БІБЛІОТЕКА · 2005–2013</div>
                     <h1>
-                        Часопис <em>«Чорноморська Безпека»</em>. Севастопольський архів (2005—2013)
+                        Часопис <em>«Чорноморська Безпека»</em>. Севастопольський архів (2005–2013)
                     </h1>
                 </section>
                 <AboutJournal />

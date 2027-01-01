@@ -8,6 +8,9 @@ import {
     escapeHtml,
     fallbackMarker,
     homepageFallback,
+    homepageTitle,
+    homepageDescription,
+    socialMetadata,
     notFoundPage,
     sitemap,
 } from './archive-html.ts';
@@ -26,11 +29,18 @@ export function generateArchive(dist: string, catalog: Catalog, base: URL): void
     if (!html.includes(fallbackMarker)) {
         throw new Error('Cannot find the static archive fallback marker in the built homepage');
     }
+    const social = socialMetadata({
+        title: homepageTitle,
+        description: homepageDescription,
+        base,
+        route: '',
+        type: 'website',
+    });
     writeFileSync(
         homepage,
         html
             .replace(fallbackMarker, () => homepageFallback(issues, catalog.articles.length))
-            .replace('</head>', () => `<link rel="canonical" href="${escapeHtml(canonical(base))}"></head>`),
+            .replace('</head>', () => `<link rel="canonical" href="${escapeHtml(canonical(base))}">\n    ${social}\n</head>`),
     );
 
     for (const [route, content] of archivePages(issues, base)) {
