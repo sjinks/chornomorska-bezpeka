@@ -4,7 +4,7 @@
       <rect width="64" height="64" rx="12"/>
     </clipPath>
   </defs>
-  <g clip-path="url(#frame)">
+  <g clip-path="url(#frame)" transform="translate(64 0) scale(-1 1)">
     <rect width="64" height="64" fill="#111d32"/>
     <path d="M23 19 64 6v27L23 23z" fill="#ffcf50"/>
     <path d="M18 9h4v4a9 9 0 0 1 7 8v8h-4l5 23H10l5-23h-4v-8a9 9 0 0 1 7-8z" fill="#fffaf0"/>
