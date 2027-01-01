@@ -248,3 +248,35 @@ test('clarified multi-author tags resolve to source authors without positional p
         assert.deepEqual(article.unresolved_name_tags, []);
     }
 });
+
+test('corrected Togrul name preserves stable author and publication IDs and source-language credit', () => {
+    const authorId = 'author_d69612efde30';
+    const articleId = '734c3d0a506ea55c';
+    const correctedName = 'Ісмаїл Тогрул';
+    const correctedCredit = 'Исмаил Тогрул';
+    const expectedAliases = [correctedName, 'Ісмаїл Торгул', correctedCredit, 'Исмаил Торгул'];
+
+    const catalog: Catalog = JSON.parse(readFileSync(new URL('../public/catalog.json', import.meta.url), 'utf8'));
+    for (const authors of [index.authors, catalog.authors]) {
+        const author = authors.find((candidate) => candidate.id === authorId);
+        assert.ok(author);
+        assert.equal(author.name, correctedName);
+        assert.deepEqual(new Set(author.aliases), new Set(expectedAliases));
+        for (const alias of expectedAliases) {
+            assert.deepEqual(
+                authors.filter((candidate) => candidate.aliases.includes(alias)).map((candidate) => candidate.id),
+                [authorId],
+            );
+        }
+    }
+
+    const indexedArticle = index.articles.find((article) => article.author_ids.includes(authorId));
+    assert.ok(indexedArticle);
+    assert.deepEqual(indexedArticle.original_authors, [correctedCredit]);
+    assert.equal(indexedArticle.metadata['Автор'], correctedCredit);
+    assert.equal(indexedArticle.metadata['Теги'], correctedName);
+
+    const matches = filterArticles(catalog.articles, readFilters(`?author=${authorId}`));
+    assert.deepEqual(matches.map((article) => article.id), [articleId]);
+    assert.deepEqual(matches[0].originalAuthors, [correctedCredit]);
+});
