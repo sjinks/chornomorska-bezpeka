@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { articleId, readPermalinks } from './article-id.ts';
 import type { Article, Catalog } from '../src/catalog.ts';
 import type { AuthorIndex, IndexedArticle } from './author-index.ts';
+import { applyPublicationCredits } from './publication-credits.ts';
 
 function prepareArticle(article: IndexedArticle, permalinks: ReadonlyMap<string, string>): Article {
     const metadata = article.metadata;
@@ -38,7 +39,9 @@ function prepareArticle(article: IndexedArticle, permalinks: ReadonlyMap<string,
 const source: AuthorIndex = JSON.parse(
     readFileSync(new URL('../author-linking/author-index.json', import.meta.url), 'utf8'),
 );
-const permalinks = readPermalinks(JSON.parse(readFileSync(new URL('../article-permalinks.json', import.meta.url), 'utf8')));
+const permalinks = readPermalinks(
+    JSON.parse(readFileSync(new URL('../article-permalinks.json', import.meta.url), 'utf8')),
+);
 const articles = source.articles.map((article) => prepareArticle(article, permalinks));
 const articleIds = new Set(articles.map((article) => article.id));
 
@@ -51,5 +54,9 @@ const catalog: Catalog = {
     articles,
 };
 
-writeFileSync(new URL('../public/catalog.json', import.meta.url), JSON.stringify(catalog));
+const credits: unknown = JSON.parse(
+    readFileSync(new URL('../publication-author-credits.json', import.meta.url), 'utf8'),
+);
+const withCredits = applyPublicationCredits(catalog, credits);
+writeFileSync(new URL('../public/catalog.json', import.meta.url), JSON.stringify(withCredits));
 console.log(`Prepared ${articles.length} articles`);
