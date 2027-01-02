@@ -376,3 +376,43 @@ test('expanded Butenko credit retains the verified author identity and both coau
     assert.deepEqual(matches[0].authorIds, authorIds);
     assert.deepEqual(matches[0].originalAuthors, credits);
 });
+
+test('corrected Li family name sorts under Л and preserves aliases, article and author IDs', () => {
+    const authorId = 'author_7d7551b7d001';
+    const articleId = '2b40605c93b4bb32';
+    const correctedName = 'Лі Женінь';
+    const correctedCredit = 'Ли Женинь';
+    const expectedAliases = [correctedName, correctedCredit, 'Ли Жень Инь', 'Li Renying', 'Женінь Лі', 'Женинь Ли'];
+    const catalog: Catalog = JSON.parse(readFileSync(new URL('../public/catalog.json', import.meta.url), 'utf8'));
+
+    for (const authors of [index.authors, catalog.authors]) {
+        const author = authors.find((candidate) => candidate.id === authorId);
+        assert.ok(author);
+        assert.equal(author.name, correctedName);
+        assert.deepEqual(new Set(author.aliases), new Set(expectedAliases));
+
+        for (const alias of expectedAliases) {
+            assert.deepEqual(
+                authors.filter((candidate) => candidate.aliases.includes(alias)).map((candidate) => candidate.id),
+                [authorId],
+            );
+        }
+        assert.ok(!authors.some((candidate) => candidate.name === 'Женінь Лі'));
+        const sorted = [...authors].sort((a, b) => collator.compare(a.name, b.name));
+        const position = sorted.findIndex((candidate) => candidate.id === authorId);
+        assert.ok(sorted[position - 1].name.startsWith('Л'));
+        assert.ok(sorted[position + 1].name.startsWith('Л'));
+    }
+
+    const source = index.articles.find((article) => article.author_ids.includes(authorId));
+    assert.ok(source);
+    assert.equal(source.metadata['Автор'], 'Алибейли Г.Дж.\nЛи Женинь');
+    assert.equal(source.metadata['Теги'], 'Алібейлі Гасан\nЛі Женінь');
+    assert.deepEqual(source.original_authors, ['Алибейли Г.Дж.', correctedCredit]);
+    assert.deepEqual(source.unresolved_name_tags, []);
+
+    const matches = filterArticles(catalog.articles, readFilters(`?author=${authorId}`));
+    assert.deepEqual(matches.map((article) => article.id), [articleId]);
+    assert.deepEqual(matches[0].authorIds, ['author_553ec5ddbf05', authorId]);
+    assert.deepEqual(matches[0].originalAuthors, ['Алибейли Гасан', correctedCredit]);
+});
