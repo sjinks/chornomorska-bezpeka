@@ -262,12 +262,6 @@ function terminated(value: string): string {
 }
 
 function authorInitials(name: string): string {
-    // This Chinese name's family/given-name order has not been verified.
-    // Preserve its published credit rather than guessing which part to abbreviate.
-    if (name === 'Женинь Ли') {
-        return name;
-    }
-
     // Publication credits use surname-first order. Preserve unrecognized forms.
     const [surname, ...givenNames] = name.split(/\s+/u);
     if (!/^\p{L}+(?:[-'’]\p{L}+)*$/u.test(surname) || !givenNames.length) {
