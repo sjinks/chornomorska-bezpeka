@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import type { Article, Catalog } from '../src/catalog.ts';
 import { articleHref } from '../src/article-links.ts';
 import {
-    citation,
+    articleDescription,
     collectIssues,
     escapeHtml,
     homepageDescription,
@@ -76,7 +76,7 @@ test('shared social metadata is part of each generated page head, without changi
             const label = issueLabel(issue);
             check(issue.route, `${label} | ${journalName}`, `Зміст номера ${label} часопису «${journalName}».`, 'website');
             for (const record of issue.articles) {
-                check(articleHref(record.id), `${record.title} | ${journalName}`, citation(record), 'article');
+                check(articleHref(record.id), `${record.title} | ${journalName}`, articleDescription(record), 'article');
             }
         }
 

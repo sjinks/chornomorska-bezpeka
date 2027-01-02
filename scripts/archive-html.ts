@@ -250,19 +250,68 @@ export function issuePage(issue: ArchiveIssue, base: URL): string {
     });
 }
 
-function citationParts(article: Article): [string, string, string] {
+// Keep the existing social/search description and publication metadata unchanged.
+export function articleDescription(article: Article): string {
     const authors = article.originalAuthors.length ? `${article.originalAuthors.join(', ')}. ` : '';
     const pageNumber = article.page ? ` С. ${article.page}.` : '';
-    return [authors, article.title, `. ${journalName}. ${articleIssueLabel(article)}.${pageNumber}`];
+    return `${authors}${article.title}. ${journalName}. ${articleIssueLabel(article)}.${pageNumber}`;
+}
+
+function terminated(value: string): string {
+    return value.endsWith('.') ? value : `${value}.`;
+}
+
+function authorInitials(name: string): string {
+    // This Chinese name's family/given-name order has not been verified.
+    // Preserve its published credit rather than guessing which part to abbreviate.
+    if (name === 'Женинь Ли') {
+        return name;
+    }
+
+    // Publication credits use surname-first order. Preserve unrecognized forms.
+    const [surname, ...givenNames] = name.split(/\s+/u);
+    if (!/^\p{L}+(?:[-'’]\p{L}+)*$/u.test(surname) || !givenNames.length) {
+        return name;
+    }
+
+    const initials: string[] = [];
+    for (const givenName of givenNames) {
+        if (/^(?:\p{L}{1,2}\.)+$/u.test(givenName)) {
+            initials.push(givenName.replace(/\.(?=\p{L})/gu, '. '));
+        } else if (/^\p{L}+(?:-\p{L}+)*$/u.test(givenName)) {
+            // Follow the editor's "Дж." convention and preserve hyphenated names.
+            initials.push(
+                givenName
+                    .split('-')
+                    .map((part) => `${part.startsWith('Дж') ? 'Дж' : part[0]}.`)
+                    .join('-'),
+            );
+        } else {
+            return name;
+        }
+    }
+    return `${surname} ${initials.join(' ')}`;
+}
+
+function citationParts(article: Article): [string, string, string] {
+    const authors = article.originalAuthors.length
+        ? `${terminated(article.originalAuthors.map(authorInitials).join(', '))} `
+        : '';
+    const total = article.issueTotal ? ` (${article.issueTotal})` : '';
+    const issue = article.issue ? ` № ${article.issue}${total}.` : '';
+    const pageNumber = article.page ? ` С. ${article.page}.` : '';
+    const title = article.title.replace(/\s+/gu, ' ').trim();
+    return [authors, terminated(title), `. ${article.year}.${issue}${pageNumber}`];
 }
 
 export function citation(article: Article): string {
-    return citationParts(article).join('');
+    const [authors, title, suffix] = citationParts(article);
+    return `${authors}${title} ${journalName}${suffix}`;
 }
 
 function citationHtml(article: Article): string {
     const [authors, title, suffix] = citationParts(article);
-    return `${escapeHtml(authors)}<span${languageAttribute(article)}>${escapeHtml(title)}</span>${escapeHtml(suffix)}`;
+    return `${escapeHtml(authors)}<span${languageAttribute(article)}>${escapeHtml(title)}</span> <cite>${escapeHtml(journalName)}</cite>${escapeHtml(suffix)}`;
 }
 
 function articleMetadata(article: Article, base: URL, pdf: string | null): string {
@@ -312,7 +361,7 @@ export function articlePage(article: Article, issue: ArchiveIssue, base: URL): s
     const categories = articleCategories(article);
     return page({
         title: `${article.title} | ${journalName}`,
-        description: citation(article),
+        description: articleDescription(article),
         base,
         route: articleHref(article.id),
         prefix: '../../',
