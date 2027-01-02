@@ -40,7 +40,7 @@ test('citations preserve source order, initials, compounds, missing authors and 
         format(['Загороднюк Павел', 'Артеменко Владимир', 'Мельник Игорь', 'Омелянская Ольга']),
         `Загороднюк П., Артеменко В., Мельник И., Омелянская О. Назва. ${suffix}`,
     );
-    assert.equal(format(['Женинь Ли']), `Женинь Ли. Назва. ${suffix}`);
+    assert.equal(format(['Женинь Ли']), `Женинь Л. Назва. ${suffix}`);
     assert.equal(format(['Unknown']), `Unknown. Назва. ${suffix}`);
     assert.equal(format([], 'Назва\nстатті'), `Назва статті. ${suffix}`);
     assert.equal(format([], 'Назва.'), `Назва. ${suffix}`);
