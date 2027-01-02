@@ -40,7 +40,7 @@ test('citations preserve source order, initials, compounds, missing authors and 
         format(['Загороднюк Павел', 'Артеменко Владимир', 'Мельник Игорь', 'Омелянская Ольга']),
         `Загороднюк П., Артеменко В., Мельник И., Омелянская О. Назва. ${suffix}`,
     );
-    assert.equal(format(['Женинь Ли']), `Женинь Л. Назва. ${suffix}`);
+    assert.equal(format(['Ли Женинь']), `Ли Ж. Назва. ${suffix}`);
     assert.equal(format(['Unknown']), `Unknown. Назва. ${suffix}`);
     assert.equal(format([], 'Назва\nстатті'), `Назва статті. ${suffix}`);
     assert.equal(format([], 'Назва.'), `Назва. ${suffix}`);
@@ -108,4 +108,13 @@ test('copy button sends the exact displayed citation as plain text', async () =>
     await click();
     assert.equal(copied, expected);
     assert.equal(status.textContent, 'Скопійовано.');
+});
+
+test('corrected Li credit uses one given-name initial and preserves the full metadata credit', () => {
+    const article = record('2b40605c93b4bb32');
+    assert.equal(
+        citation(article),
+        'Алибейли Г., Ли Ж. Геополитика современной Китайской Народной Республики. Чорноморська Безпека. 2011. № 3 (21). С. 14.',
+    );
+    assert.deepEqual(article.originalAuthors, ['Алибейли Гасан', 'Ли Женинь']);
 });
