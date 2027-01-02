@@ -119,8 +119,8 @@ test('HTML and JSON-LD escape untrusted catalog values without changing attribut
     assert.match(html, /<h1 lang="en">/u);
     const renderedCitation = html.match(/<p id="citation" class="archive-citation">(.*?)<\/p>/u)?.[1];
     assert.ok(renderedCitation);
-    assert.ok(renderedCitation.includes(`<span lang="en">${escapeHtml(article.title)}</span>`));
-    assert.equal(renderedCitation.replace(/<\/?span[^>]*>/gu, ''), escapeHtml(citation(article)));
+    assert.ok(renderedCitation.includes(`<span lang="en">${escapeHtml(article.title)}.</span>`));
+    assert.equal(renderedCitation.replace(/<\/?(?:span[^>]*|cite)>/gu, ''), escapeHtml(citation(article)));
     assert.ok(html.includes(escapeHtml(article.title)));
     assert.doesNotMatch(html, /<script>alert/u);
     assert.doesNotMatch(html, /citation_pdf_url|alias/u);
